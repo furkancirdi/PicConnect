@@ -206,7 +206,6 @@
 											</div>
 											<form action='delete.php' method='POST'>
 												<input type='hidden' name='delete_id' value='<?= $p["id"] ?>'>
-												<input type='hidden' name='post_id' value='<?= $p["profilepic"] ?>'>
 												<button type='submit' name='deleteBtn' class='btn btn-danger btn-sm'>Delete</button>
 											</form>
 										</div>

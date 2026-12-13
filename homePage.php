@@ -101,35 +101,37 @@ if (isset($_POST['comment'])) {
 }
 
 if (isset($_POST['liked'])) :
-	extract($_POST);
-	$postid = $_POST['postid'];
+	$postid = (int) $_POST['postid'];
 
-	$stmt = $db->query("SELECT * FROM posts WHERE id=$postid");
+	$stmt = $db->prepare("SELECT * FROM posts WHERE id = ?");
+	$stmt->execute([$postid]);
 
 	$rs = $stmt->fetch();
 	$n = $rs['like_count'];
 
-	$st = $db->prepare("INSERT INTO likes (user_id, post_id) VALUES ($userId,$postid)");
-	$st->execute();
+	$st = $db->prepare("INSERT INTO likes (user_id, post_id) VALUES (?, ?)");
+	$st->execute([$userId, $postid]);
 
-	$db->query("UPDATE posts SET like_count= $n+1 WHERE id=$postid");
+	$st = $db->prepare("UPDATE posts SET like_count = ? WHERE id = ?");
+	$st->execute([$n + 1, $postid]);
 	echo $n + 1;
 	exit;
 endif;
 
 if (isset($_POST['unliked'])) :
-	extract($_POST);
-	$postid = $_POST['postid'];
+	$postid = (int) $_POST['postid'];
 
-	$stmt = $db->query("SELECT * FROM posts WHERE id=$postid");
+	$stmt = $db->prepare("SELECT * FROM posts WHERE id = ?");
+	$stmt->execute([$postid]);
 
 	$rs = $stmt->fetch();
 	$n = $rs['like_count'];
 
-	$st = $db->prepare("DELETE FROM likes WHERE user_id=$userId AND post_id=$postid");
-	$st->execute();
+	$st = $db->prepare("DELETE FROM likes WHERE user_id = ? AND post_id = ?");
+	$st->execute([$userId, $postid]);
 
-	$db->query("UPDATE posts SET like_count= $n-1 WHERE id=$postid");
+	$st = $db->prepare("UPDATE posts SET like_count = ? WHERE id = ?");
+	$st->execute([$n - 1, $postid]);
 	echo $n - 1;
 	exit;
 endif;
